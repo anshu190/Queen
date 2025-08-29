@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queen.You - Self-Care & Beauty Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #a855f7;
+            --primary-dark: #9333ea;
+            --secondary: #ec4899;
+            --accent: #fbbf24;
+            --dark: #1a1a1a;
+            --darker: #0f0f0f;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --gray-dark: #475569;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            
+            --border-radius: 16px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s ease;
+            
+            --bg-gradient: linear-gradient(135deg, #1a1a1a 0%, #2d1b69 100%);
+            --card-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            --primary-gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Header & Navigation */
+        header {
+            padding: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--light);
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        .nav-toggle {
+            background: var(--primary-gradient);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding: 20px 0;
+        }
+
+        .welcome-banner {
+            background: var(--card-gradient);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .welcome-banner h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .welcome-banner p {
+            color: var(--gray);
+            font-size: 14px;
+            max-width: 600px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card-gradient);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card i {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .stat-card h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .progress-ring {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .progress-ring circle {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Feature Cards */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .feature-card {
+            background: var(--card-gradient);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+
+        .feature-card i {
+            font-size: 32px;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--gray);
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            z-index: 999;
+            transition: var(--transition);
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+        }
+
+        /* Water Tracker Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--darker);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .modal-header p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .water-amount {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .water-cup {
+            width: 60px;
+            height: 80px;
+            background: var(--card-gradient);
+            border-radius: 0 0 30px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .water-cup.active {
+            border-color: var(--primary);
+        }
+
+        .water-cup i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--info);
+        }
+
+        /* Beauty Tips Section */
+        .beauty-tips-container {
+            background: var(--card-gradient);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .beauty-tip {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .beauty-tip i {
+            color: var(--primary);
+            font-size: 20px;
+            margin-top: 4px;
+        }
+
+        .beauty-tip-content h4 {
+            margin-bottom: 5px;
+            color: var(--accent);
+        }
+
+        .beauty-tip-content p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 20px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .welcome-banner h1 {
+                font-size: 32px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .features-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .app-container {
+                padding: 0 24px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        /* Crown Rewards */
+        .crowns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(251, 191, 36, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .crowns span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 20px;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-crown"></i>
+                <span>Queen.You</span>
+            </div>
+            <div class="crowns">
+                <i class="fas fa-crown" style="color: var(--accent);"></i>
+                <span id="crown-count">145</span>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <div class="welcome-banner fade-in">
+                <h1>Good morning, Queen! 👑</h1>
+                <p>You're looking radiant today! Ready to continue your self-care journey?</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card fade-in">
+                    <i class="fas fa-tint"></i>
+                    <h3 id="water-amount">1.2L</h3>
+                    <p>Water Today</p>
+                </div>
+                <div class="stat-card fade-in">
+                    <i class="fas fa-heart"></i>
+                    <h3>7 days</h3>
+                    <p>Wellness Streak</p>
+                </div>
+                <div class="stat-card fade-in">
+                    <i class="fas fa-crown"></i>
+                    <h3>145</h3>
+                    <p>Queen Crowns</p>
+                </div>
+                <div class="stat-card fade-in">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>80%</h3>
+                    <p>Daily Goals</p>
+                </div>
+            </div>
+
+            <h2 class="mb-20">Self-Care Features</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card fade-in" data-feature="beauty-tips">
+                    <i class="fas fa-spa"></i>
+                    <h3>Beauty Tips Hub</h3>
+                    <p>AI-powered daily beauty & skincare tips</p>
+                </div>
+                <div class="feature-card fade-in" data-feature="water-tracker">
+                    <i class="fas fa-tint"></i>
+                    <h3>Water Tracker</h3>
+                    <p>Track your daily water intake</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <i class="fas fa-palette"></i>
+                    <h3>Makeup Organizer</h3>
+                    <p>Track expiry dates & organize products</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <i class="fas fa-soap"></i>
+                    <h3>Skincare Routine</h3>
+                    <p>Create AM/PM routines with tracking</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <i class="fas fa-running"></i>
+                    <h3>Fitness & Glow</h3>
+                    <p>Workout library with streak counter</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <i class="fas fa-utensils"></i>
+                    <h3>Diet Planner</h3>
+                    <p>Meal plans & detox recipes</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <i class="fas fa-book"></i>
+                    <h3>Mood Diary</h3>
+                    <p>Journal with emoji mood tracking</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <i class="fas fa-robot"></i>
+                    <h3>Queen AI Chat</h3>
+                    <p>Personalized beauty guidance</p>
+                </div>
+            </div>
+
+            <h2 class="mt-20 mb-20">Today's Water Progress</h2>
+            <div class="stat-card">
+                <div class="progress-ring">
+                    <canvas id="waterChart" width="80" height="80"></canvas>
+                </div>
+                <p class="text-center">Goal: 2.0L / <span id="water-consumed">1.2L</span> consumed</p>
+            </div>
+
+            <!-- Beauty Tips Section -->
+            <div class="section-title">AI-Powered Beauty Tips</div>
+            <div class="category-filter">
+                <button class="category-btn active" data-category="all">All Tips</button>
+                <button class="category-btn" data-category="skincare">Skincare</button>
+                <button class="category-btn" data-category="makeup">Makeup</button>
+                <button class="category-btn" data-category="haircare">Haircare</button>
+            </div>
+            
+            <div class="beauty-tips-container">
+                <div class="beauty-tip" data-category="skincare">
+                    <i class="fas fa-lightbulb"></i>
+                    <div class="beauty-tip-content">
+                        <h4>Morning Glow Routine</h4>
+                        <p>Start your day with a vitamin C serum to brighten your skin and protect against environmental damage.</p>
+                    </div>
+                </div>
+                
+                <div class="beauty-tip" data-category="skincare">
+                    <i class="fas fa-lightbulb"></i>
+                    <div class="beauty-tip-content">
+                        <h4>Hydration Boost</h4>
+                        <p>Apply hyaluronic acid on damp skin to lock in moisture and keep your skin plump throughout the day.</p>
+                    </div>
+                </div>
+                
+                <div class="beauty-tip" data-category="makeup">
+                    <i class="fas fa-lightbulb"></i>
+                    <div class="beauty-tip-content">
+                        <h4>Foundation Perfection</h4>
+                        <p>Mix your foundation with a drop of facial oil for a more natural, dewy finish that doesn't look cakey.</p>
+                    </div>
+                </div>
+                
+                <div class="beauty-tip" data-category="haircare">
+                    <i class="fas fa-lightbulb"></i>
+                    <div class="beauty-tip-content">
+                        <h4>Scalp Health</h4>
+                        <p>Massage your scalp with rosemary oil 2-3 times a week to promote hair growth and reduce dryness.</p>
+                    </div>
+                </div>
+                
+                <div class="beauty-tip" data-category="skincare">
+                    <i class="fas fa-lightbulb"></i>
+                    <div class="beauty-tip-content">
+                        <h4>Night Repair</h4>
+                        <p>Use retinol or bakuchiol in your nighttime routine to boost collagen production and reduce fine lines.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-spa"></i>
+            <span>Beauty</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-heart"></i>
+            <span>Wellness</span>
+        </div>
+        <div class="nav-item">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </div>
+    </nav>
+
+    <!-- Floating Action Button -->
+    <div class="fab">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <!-- Water Tracker Modal -->
+    <div class="modal" id="waterModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2>Log Water Intake</h2>
+                <p>Stay hydrated and glow from within!</p>
+            </div>
+            <div class="water-amount">
+                <div class="water-cup" data-amount="0.25">
+                    <i class="fas fa-glass"></i>
+                    <span>250ml</span>
+                </div>
+                <div class="water-cup active" data-amount="0.5">
+                    <i class="fas fa-glass"></i>
+                    <span>500ml</span>
+                </div>
+                <div class="water-cup" data-amount="1">
+                    <i class="fas fa-glass"></i>
+                    <span>1L</span>
+                </div>
+            </div>
+            <button class="btn-primary" id="log-water" style="width: 100%; padding: 16px; border-radius: 12px;">
+                Log Water
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // App Data
+        const appData = {
+            waterIntake: 1.2,
+            waterGoal: 2.0,
+            crowns: 145,
+            streak: 7,
+            goals: 80
+        };
+
+        // Beauty Tips Data
+        const beautyTips = [
+            {
+                category: "skincare",
+                title: "Morning Glow Routine",
+                content: "Start your day with a vitamin C serum to brighten your skin and protect against environmental damage."
+            },
+            {
+                category: "skincare",
+                title: "Hydration Boost",
+                content: "Apply hyaluronic acid on damp skin to lock in moisture and keep your skin plump throughout the day."
+            },
+            {
+                category: "makeup",
+                title: "Foundation Perfection",
+                content: "Mix your foundation with a drop of facial oil for a more natural, dewy finish that doesn't look cakey."
+            },
+            {
+                category: "haircare",
+                title: "Scalp Health",
+                content: "Massage your scalp with rosemary oil 2-3 times a week to promote hair growth and reduce dryness."
+            },
+            {
+                category: "skincare",
+                title: "Night Repair",
+                content: "Use retinol or bakuchiol in your nighttime routine to boost collagen production and reduce fine lines."
+            },
+            {
+                category: "skincare",
+                title: "Sun Protection",
+                content: "Apply sunscreen every day, even when indoors, as blue light from screens can also damage your skin."
+            },
+            {
+                category: "makeup",
+                title: "Natural Brows",
+                content: "Use a tinted brow gel to brush eyebrows upward for a fuller, more youthful appearance."
+            },
+            {
+                category: "haircare",
+                title: "Heat Protection",
+                content: "Always use a heat protectant spray before styling your hair to prevent damage and split ends."
+            }
+        ];
+
+        // Initialize Chart.js
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('waterChart').getContext('2d');
+            const waterChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [calculateWaterPercentage(), 100 - calculateWaterPercentage()],
+                        backgroundColor: [
+                            '#a855f7',
+                            'rgba(168, 85, 247, 0.2)'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 10,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    }
+                }
+            });
+
+            // Modal functionality
+            const fab = document.querySelector('.fab');
+            const modal = document.getElementById('waterModal');
+            const closeModal = document.getElementById('closeModal');
+            const waterCups = document.querySelectorAll('.water-cup');
+            const logWaterBtn = document.getElementById('log-water');
+
+            fab.addEventListener('click', function() {
+                modal.style.display = 'flex';
+            });
+
+            closeModal.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+
+            waterCups.forEach(cup => {
+                cup.addEventListener('click', function() {
+                    waterCups.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            logWaterBtn.addEventListener('click', function() {
+                const selectedCup = document.querySelector('.water-cup.active');
+                const amount = parseFloat(selectedCup.getAttribute('data-amount'));
+                addWater(amount);
+                modal.style.display = 'none';
+                
+                // Update chart
+                waterChart.data.datasets[0].data = [calculateWaterPercentage(), 100 - calculateWaterPercentage()];
+                waterChart.update();
+                
+                // Show confirmation
+                showNotification(`Added ${amount}L of water! +5 Crowns`);
+                
+                // Add crowns
+                addCrowns(5);
+            });
+
+            // Feature cards functionality
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const feature = this.getAttribute('data-feature');
+                    if (feature === 'beauty-tips') {
+                        document.querySelector('.beauty-tips-container').scrollIntoView({behavior: 'smooth'});
+                    } else if (feature === 'water-tracker') {
+                        modal.style.display = 'flex';
+                    } else {
+                        showNotification('Feature coming soon!');
+                    }
+                });
+            });
+
+            // Beauty tips category filter
+            const categoryBtns = document.querySelectorAll('.category-btn');
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const category = this.getAttribute('data-category');
+                    filterBeautyTips(category);
+                });
+            });
+
+            // Animate elements on scroll
+            const fadeElems = document.querySelectorAll('.fade-in');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            fadeElems.forEach(elem => {
+                elem.style.opacity = 0;
+                elem.style.transition = 'opacity 0.5s ease-in-out';
+                observer.observe(elem);
+            });
+
+            // Bottom nav interaction
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    navItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+
+        // Function to calculate water percentage
+        function calculateWaterPercentage() {
+            return (appData.waterIntake / appData.waterGoal) * 100;
+        }
+
+        // Function to add water
+        function addWater(amount) {
+            appData.waterIntake += amount;
+            if (appData.waterIntake > appData.waterGoal) {
+                appData.waterIntake = appData.waterGoal;
+            }
+            
+            document.getElementById('water-amount').textContent = appData.waterIntake.toFixed(1) + 'L';
+            document.getElementById('water-consumed').textContent = appData.waterIntake.toFixed(1) + 'L';
+        }
+
+        // Function to add crowns
+        function addCrowns(amount) {
+            appData.crowns += amount;
+            document.getElementById('crown-count').textContent = appData.crowns;
+        }
+
+        // Function to show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.bottom = '100px';
+            notification.style.left = '50%';
+            notification.style.transform = 'translateX(-50%)';
+            notification.style.backgroundColor = 'var(--darker)';
+            notification.style.color = 'white';
+            notification.style.padding = '12px 20px';
+            notification.style.borderRadius = '8px';
+            notification.style.zIndex = '1002';
+            notification.style.boxShadow = 'var(--shadow)';
+            notification.style.border = '1px solid var(--primary)';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+
+        // Function to filter beauty tips
+        function filterBeautyTips(category) {
+            const tips = document.querySelectorAll('.beauty-tip');
+            
+            tips.forEach(tip => {
+                if (category === 'all' || tip.getAttribute('data-category') === category) {
+                    tip.style.display = 'flex';
+                } else {
+                    tip.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
